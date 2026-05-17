@@ -1,0 +1,54 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        # Route vers le Client Service
+        - id: client-route
+          uri: lb://client-service # "lb://" signifie Load Balancer (via Eureka)
+          predicates:
+            - Path=/clients/**
+
+        # Route vers le Compte Service
+        - id: compte-route
+          uri: lb://compte-service
+          predicates:
+            - Path=/comptes/**
+
+        # Route vers le Composite
+        - id: composite-route
+          uri: lb://client-compte-composite
+          predicates:
+            - Path=/api-composite/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:4200"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+        add-to-simple-url-handler-mapping: true
+
+eureka:
+  instance:
+    prefer-ip-address: true
+    metadata-map:
+      prometheus.path: "/actuator/prometheus"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus, health, info
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: "http://localhost:9411/api/v2/spans"

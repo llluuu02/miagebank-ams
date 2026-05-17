@@ -1,0 +1,139 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # 1. SGBD (Bases de données)
+  # ==========================================
+  mysql-db:
+    image: mysql:8
+    container_name: mysql-bank
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin" ,"ping", "-h", "localhost", "-u", "root", "-proot" ]
+      interval: 3s
+      timeout: 10s
+      retries: 10
+
+  mongo-db:
+    image: mongo:latest
+    container_name: mongo-bank
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  # ==========================================
+  # 2. OUTILS DE SURVEILLANCE
+  # ==========================================
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin-server
+    ports:
+      - "9411:9411"
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus-server
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+
+  # ==========================================
+  # 3. INFRASTRUCTURE (Edges)
+  # ==========================================
+  config-server:
+    build: ./config-server
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    depends_on:
+      - zipkin
+
+  eureka-server:
+    build: ./eureka-server
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      SPRING_CONFIG_IMPORT: "optional:configserver:http://config-server:8888"
+    depends_on:
+      - config-server
+    restart: on-failure
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_CONFIG_IMPORT: "configserver:http://config-server:8888"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka-server:8761/eureka/"
+      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: "http://zipkin-server:9411/api/v2/spans"
+    depends_on:
+      - eureka-server
+      - config-server
+    restart: on-failure
+
+  # ==========================================
+  # 4. MICRO-SERVICES METIERS
+  # ==========================================
+  client-service:
+    build: ./client-service
+    container_name: client-service
+    ports:
+      - "10001:10001"
+    environment:
+      SPRING_CONFIG_IMPORT: "configserver:http://config-server:8888"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka-server:8761/eureka/"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql-bank:3306/test?serverTimezone=UTC"
+      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: "http://zipkin-server:9411/api/v2/spans"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      mysql-db:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+    restart: on-failure
+
+  compte-service:
+    build: ./compte-service
+    container_name: compte-service
+    ports:
+      - "10002:10002"
+    environment:
+      SPRING_CONFIG_IMPORT: "configserver:http://config-server:8888"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka-server:8761/eureka/"
+      SPRING_DATA_MONGODB_URI: "mongodb://mongo-bank:27017/base"
+      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: "http://zipkin-server:9411/api/v2/spans"
+    depends_on:
+      - mongo-db
+      - eureka-server
+      - config-server
+    restart: on-failure
+
+  client-compte-composite:
+    build: ./client-compte-composite
+    container_name: composite-service
+    ports:
+      - "10003:10003"
+    environment:
+      SPRING_CONFIG_IMPORT: "configserver:http://config-server:8888"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka-server:8761/eureka/"
+      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: "http://zipkin-server:9411/api/v2/spans"
+    depends_on:
+      - client-service
+      - compte-service
+      - config-server
+    restart: on-failure
+
+volumes:
+  mysql-data:
+  mongo-data:

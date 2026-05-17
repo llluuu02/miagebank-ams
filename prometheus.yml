@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: 'micro-services-spring'
+    metrics_path: '/actuator/prometheus' # Forcé pour TOUT le monde
+    eureka_sd_configs:
+      - server: 'http://host.docker.internal:8761/eureka'
+  - job_name: 'infrastructure-spring'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      # On tape directement sur les ports 8761 (Eureka) et 8888 (Config)
+      - targets: ['host.docker.internal:8761', 'host.docker.internal:8888']

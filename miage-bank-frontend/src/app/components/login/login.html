@@ -1,0 +1,16 @@
+<div style="max-width: 400px; margin: 50px auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px; font-family: sans-serif; text-align: center;">
+  <h2>Connexion</h2>
+  <p>Accédez à votre espace bancaire</p>
+
+  <input type="number" [(ngModel)]="loginId" placeholder="Votre ID Client" style="width: 90%; padding: 10px; margin-bottom: 15px;">
+
+  <button (click)="seConnecter()" style="width: 95%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 15px;">
+    Se connecter
+  </button>
+
+  <p *ngIf="messageErreur" style="color: red;">{{ messageErreur }}</p>
+
+  <hr style="margin: 20px 0;">
+
+  <p>Nouveau client ? <a routerLink="/register" style="color: #007bff; text-decoration: none; font-weight: bold; cursor: pointer;">Créer un compte</a></p>
+</div>

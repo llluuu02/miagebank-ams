@@ -1,0 +1,16 @@
+# IntelliJ
+.idea/
+*.iml
+
+# Java / Maven / Gradle
+target/
+build/
+*.class
+
+# Frontend
+node_modules/
+dist/
+
+# Mac/Windows
+.DS_Store
+Thumbs.db
