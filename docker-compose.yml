@@ -134,6 +134,18 @@ services:
       - config-server
     restart: on-failure
 
+  # ==========================================
+  # 5. FRONTEND
+  # ==========================================
+  miage-bank-frontend:
+    build: ./miage-bank-frontend
+    container_name: miage-frontend
+    ports:
+      - "4200:80" # Accessible sur http://localhost:4200 (le port 80 est celui de Nginx)
+    depends_on:
+      - api-gateway
+    restart: always
+
 volumes:
   mysql-data:
   mongo-data:

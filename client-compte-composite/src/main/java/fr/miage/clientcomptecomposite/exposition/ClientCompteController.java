@@ -44,23 +44,31 @@ public class ClientCompteController {
     @GetMapping("/client-complet/{id}")
     public ResponseEntity<?> getClientComplet(@PathVariable Long id) {
         try {
-            // 1. On interroge le micro-service Client
+            // 1. On interroge le micro-service Client (Ça, ça marche !)
             ClientDTO client = clientRestClient.getClientById(id);
 
-            // 2. On interroge le micro-service Compte pour avoir la liste de ses comptes
-            // (Il faut que cette méthode existe dans votre interface CompteRestClient)
-            List<CompteDTO> comptes = compteRestClient.getComptesByClientId(id);
+            List<CompteDTO> comptes;
+            try {
+                // 2. On essaie de récupérer les comptes
+                // C'est ICI que ça plantait à cause du 404 de compte-service
+                comptes = compteRestClient.getComptesByClientId(id);
+            } catch (Exception e) {
+                // Si Feign lève une erreur (ex: 404 pas de comptes), on l'étouffe
+                // et on initialise simplement une liste vide. Le dashboard s'affichera !
+                comptes = List.of();
+            }
 
-            // 3. On fusionne le tout dans un seul objet (une Map) pour Angular
+            // 3. On assemble le DTO final
             Map<String, Object> reponse = new HashMap<>();
-            reponse.put("id", id);
-            reponse.put("nom", client.getNom()); // Adaptez selon les attributs de votre DTO
+            reponse.put("idClient", id);
+            reponse.put("nom", client.getNom());
             reponse.put("prenom", client.getPrenom());
             reponse.put("comptes", comptes);
 
             return ResponseEntity.ok(reponse);
 
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.status(404).body("Client introuvable ou service injoignable.");
         }
     }

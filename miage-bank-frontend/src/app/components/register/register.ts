@@ -22,12 +22,13 @@ export class RegisterComponent {
 
     this.apiService.creerClient(this.nouveauClient).subscribe({
       next: (client) => {
-        this.messageCreation = `Succès ! Votre ID de connexion est : ${client.id}`;
+        console.log('Réponse du serveur :', client);
+        this.messageCreation = `Succès ! Votre ID de connexion est : ${client.idClient}`;
         this.nouveauClient = { nom: '', prenom: '' };
       },
       error: (err) => {
-        this.messageCreation = "Erreur lors de la création.";
-      }
+        this.messageCreation = 'Erreur lors de la création.';
+      },
     });
   }
 }

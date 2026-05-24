@@ -16,5 +16,5 @@ public interface CompteRestClient {
     CompteDTO ouvrirCompte(@RequestBody Long clientId);
 
     @GetMapping("/comptes/client/{clientId}")
-    List<CompteDTO> getComptesByClientId(@PathVariable Long clientId);
+    List<CompteDTO> getComptesByClientId(@PathVariable("clientId") Long clientId);
 }

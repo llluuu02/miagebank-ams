@@ -1,7 +1,6 @@
 package fr.miage.clientcomptecomposite.feign;
 
 import fr.miage.clientcomptecomposite.dto.ClientDTO;
-import fr.miage.clientcomptecomposite.dto.CompteDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

@@ -1,14 +1,9 @@
 <div style="max-width: 800px; margin: 40px auto; font-family: sans-serif;">
 
-  <div *ngIf="erreur" style="color: red; text-align: center;">{{ erreur }}</div>
-
   <div *ngIf="clientComplet" style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
 
-    <div style="background-color: #007bff; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
-      <h2 style="margin: 0;">Espace de {{ clientComplet.prenom }} {{ clientComplet.nom }}</h2>
-      <button (click)="deconnexion()" style="background-color: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">
-        Déconnexion
-      </button>
+    <div style="background-color: #007bff; color: white; padding: 20px;">
+      <h2 style="margin: 0;">Espace de {{ clientComplet.nom }}</h2>
     </div>
 
     <div style="padding: 20px;">
@@ -18,19 +13,9 @@
         Vous n'avez pas encore de compte bancaire.
       </p>
 
-      <div *ngFor="let compte of clientComplet.comptes" style="border: 1px solid #eee; padding: 15px; margin-bottom: 10px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; background-color: #f9f9f9;">
-        <div>
-          <strong>Compte N° :</strong> {{ compte.id }}<br>
-          <span style="font-size: 0.9em; color: #555;">
-            Découvert autorisé : {{ compte.decouvertAutorise ? 'Oui' : 'Non' }}
-          </span>
-        </div>
-        <div style="font-size: 1.5em; font-weight: bold; color: #28a745;">
-          {{ compte.solde }} €
-        </div>
+      <div *ngFor="let compte of clientComplet.comptes" style="border: 1px solid #eee; padding: 15px; margin-bottom: 10px;">
+        <strong>Compte N° : {{ compte.id }}</strong>
       </div>
-
     </div>
   </div>
-
 </div>
