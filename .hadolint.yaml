@@ -1,0 +1,11 @@
+# ============================================================
+# Configuration Hadolint pour miage bank
+# ============================================================
+
+failure-threshold: warning
+
+format: tty
+
+ignored:
+  - DL3008
+  - DL3018

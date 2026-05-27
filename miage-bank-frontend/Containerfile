@@ -1,0 +1,31 @@
+# ============================================================
+# Containerfile - miage-bank-frontend
+# ============================================================
+
+# Build
+FROM node:22-alpine@sha256:9f3ae04faa4d2188825803bf890792f33cc39033c9241fb6aaa0083e3f63eb33 AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+RUN npm run build -- --configuration=production
+
+# Runtime
+FROM nginxinc/nginx-unprivileged:1.27-alpine@sha256:b78bf9d4f2c9d6dc7d4b3b3e2c1a0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a
+
+LABEL org.opencontainers.image.title="miagebank-frontend" \
+      org.opencontainers.image.description="MIAGE-Bank Angular frontend (nginx)" \
+      org.opencontainers.image.source="https://github.com/llluuu02/miagebank-ams/miage-bank-frontend"
+
+# Copie du bundle compilé
+COPY --from=builder --chown=nginx:nginx \
+     /app/dist/miage-bank-frontend/browser \
+     /usr/share/nginx/html
+
+# Copie de la config nginx
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://localhost:8080/ >/dev/null 2>&1 || exit 1

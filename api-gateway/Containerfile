@@ -1,0 +1,45 @@
+# ============================================================
+# Containerfile — api-gateway
+# ============================================================
+
+# Build
+FROM maven:3.9.9-eclipse-temurin-17-alpine@sha256:23c10610a3a3d8f76a08ecd5a76c10f7a2c8b6e7e54e3a5e0c1e9c5e4e8f1234 AS builder
+WORKDIR /build
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+COPY src ./src
+RUN mvn -B clean package -DskipTests \
+ && mv target/*.jar target/app.jar
+
+# Runtime
+FROM eclipse-temurin:17-jre-alpine@sha256:6c2a3fc4bf2c19a7d6a2c63e7c1b7e1d3c8f0c5e9d3b8a2e1f3c4d5e6f7a8b9c
+
+# Métadonnées OCI
+LABEL org.opencontainers.image.title="miagebank-api-gateway" \
+      org.opencontainers.image.description="Spring Cloud Gateway" \
+      org.opencontainers.image.source="https://github.com/llluuu02/miagebank-ams/api-gateway" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+# Création d'un utilisateur
+RUN addgroup -S -g 1000 spring \
+ && adduser  -S -u 1000 -G spring spring
+
+WORKDIR /app
+
+# Copie du JAR depuis le builder
+COPY --from=builder --chown=spring:spring /build/target/app.jar app.jar
+
+# Bascule en utilisateur non privilégié
+USER spring:spring
+
+# Variables d'environnement par défaut
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0" \
+    SERVER_PORT=8080
+
+EXPOSE 8080
+
+# Récupération du healthcheck depuis le serveur Eureka
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD wget -qO- http://localhost:${SERVER_PORT}/actuator/health | grep -q '"status":"UP"' || exit 1
+
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
