@@ -1,0 +1,27 @@
+# =============================================================================
+# Configuration Dive en mode CI
+# =============================================================================
+# Documentation : https://github.com/wagoodman/dive#ci-integration
+#
+# Seuils définis par le sujet (Partie A §4) :
+#   - Efficacité minimale     : 95%   → lowestEfficiency: 0.95
+#   - Espace gaspillé max     : 20 Mo → highestWastedBytes: 20MB
+#   - % d'espace gaspillé max : 10%   → highestUserWastedPercent: 0.10
+#
+# Pour utiliser ce fichier :
+#   CI=true dive miagebank/api-gateway:v2 --ci-config .dive-ci.yaml
+#
+# Note pédagogique :
+#   - lowestEfficiency : ratio de bytes utiles dans l'image. 95% est strict
+#     mais atteignable sur des images Java multi-stage propres.
+#   - highestWastedBytes : taille absolue des fichiers dupliqués entre layers
+#     ou supprimés dans des layers ultérieurs (le bytes "fantôme" reste dans
+#     l'image).
+#   - highestUserWastedPercent : même chose, mais en pourcentage de la taille
+#     totale de l'image. Plus pertinent pour les comparaisons relatives.
+# =============================================================================
+
+rules:
+  lowestEfficiency: 0.95
+  highestWastedBytes: 20MB
+  highestUserWastedPercent: 0.10
